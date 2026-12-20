@@ -49,6 +49,8 @@ Metrics for each glitch
 Usage:
     python scripts/glitch_mass_displacement.py default regime1 \
         [--R 100 --L 1000 --rho 1e17 --xi 10e-15 --Omega 70.34]
+    # the conventions of the paper: 1% core depletion, Penrose's factor 1/2, Vela's 2016 amplitude
+    python scripts/glitch_mass_displacement.py default --R 12000 --f-core 1e-2 --penrose --amp 1e-4
 """
 from __future__ import annotations
 
@@ -118,7 +120,7 @@ def analyse(run_tag, results, phys):
 
     R, L = phys["R"], phys["L"]
     Om = phys["Omega"]
-    lam = phys["rho"] * np.pi * phys["xi"] ** 2       # core mass deficit per length [kg/m]
+    lam = phys.get("f_core", 1.0) * phys["rho"] * np.pi * phys["xi"] ** 2   # core mass deficit per length [kg/m]
     m_line = lam * L                                  # per vortex [kg]
     # vortex count in a cell = omega_phys * area_phys / kappa
     to_N = Om * R**2 / KAPPA
@@ -149,6 +151,10 @@ def analyse(run_tag, results, phys):
         dN = dw * A * to_N                            # vortex-number change per cell
         N_moved = 0.5 * np.abs(dN).sum()
         E_G = eg(-dN, m_line)                         # mass deficit = -m_line * dN
+        E_G *= phys.get("eg_factor", 1.0)           # 0.5 for Penrose's convention
+        if phys.get("amp"):                          # rescale the model glitch to an observed size
+            E_G *= (phys["amp"] / gl["size"]) ** 2
+            N_moved *= phys["amp"] / gl["size"]
         out.append(dict(
             glitch=k + 1, t_start=gl["t_start"], t_end=gl["t_end"],
             duration=gl["t_end"] - gl["t_start"], size=gl["size"],
@@ -236,9 +242,17 @@ def main():
     ap.add_argument("--rho", type=float, default=1e17, help="superfluid neutron density [kg/m^3]")
     ap.add_argument("--xi", type=float, default=10e-15, help="vortex core radius [m]")
     ap.add_argument("--Omega", type=float, default=70.34, help="spin rate [rad/s] (Vela)")
+    ap.add_argument("--f-core", type=float, default=1.0,
+                    help="fractional density deficit of a vortex core (1 = emptied; ~1e-2 from the Bernoulli dip)")
+    ap.add_argument("--penrose", action="store_true",
+                    help="use Penrose's E_G = (G/2) int int (halves E_G; doubles tau)")
+    ap.add_argument("--amp", type=float, default=None,
+                    help="rescale each glitch's vortex redistribution to this superfluid dOmega_s/Omega "
+                         "(Vela 2016: 1.9e-5 to 1.0e-4)")
     ap.add_argument("--fig", default="figures/glitch_mass_displacement.png")
     a = ap.parse_args()
-    phys = dict(R=a.R, L=a.L, rho=a.rho, xi=a.xi, Omega=a.Omega)
+    phys = dict(R=a.R, L=a.L, rho=a.rho, xi=a.xi, Omega=a.Omega, f_core=a.f_core,
+                eg_factor=0.5 if a.penrose else 1.0, amp=a.amp)
 
     allres, ctx = {}, {}
     for run in a.runs:

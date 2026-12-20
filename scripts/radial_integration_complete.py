@@ -26,7 +26,9 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
 
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from src import constants as const
+from src.observations import OBS  # periods from data/, Grover et al. (2025)
 from src import eos, superfluid as sf, vortex, stellar_structure as ss
 
 print("="*80)
@@ -331,8 +333,8 @@ print()
 from scipy.stats import norm
 
 # Observed from Grover et al. G1
-P_obs = 314.1
-sigma_P = 0.2
+P_obs = OBS['G1']['P_obs']
+sigma_P = OBS['G1']['sigma_P']
 
 # Prior: uniform
 prior = np.ones_like(L0_valid) / len(L0_valid)
@@ -342,7 +344,7 @@ likelihood = norm.pdf(periods_valid, loc=P_obs, scale=sigma_P)
 
 # Posterior
 posterior = likelihood * prior
-posterior /= np.trapz(posterior, L0_valid)
+posterior /= np.trapezoid(posterior, L0_valid)
 
 # Statistics
 idx_map = np.argmax(posterior)

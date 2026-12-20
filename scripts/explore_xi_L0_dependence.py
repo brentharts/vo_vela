@@ -30,7 +30,11 @@ import os
 # Add src to path
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..'))
 
+import sys
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from src import constants as const
+from src.observations import OBS  # periods from data/, Grover et al. (2025)
 from src import eos
 from src import superfluid
 from src import vortex
@@ -298,8 +302,8 @@ def plot_xi_L0_chain(results, save_path=None):
 
     # Plot 7: Period (FINAL RESULT!)
     ax7.plot(L0, results['period'], 'darkblue', lw=3.0, label='Model')
-    ax7.axhline(314.1, color='red', ls='--', lw=2, label='G1 observed')
-    ax7.fill_between(L0, 314.1-0.2, 314.1+0.2, alpha=0.2, color='red')
+    ax7.axhline(OBS['G1']['P_obs'], color='red', ls='--', lw=2, label='G1 observed')
+    ax7.fill_between(L0, OBS['G1']['P_obs'] - OBS['G1']['sigma_P'], OBS['G1']['P_obs'] + OBS['G1']['sigma_P'], alpha=0.2, color='red')
     ax7.set_xlabel(r'$L_0$ (MeV)', fontsize=11)
     ax7.set_ylabel(r'$P$ (days)', fontsize=11)
     ax7.set_title(r'Step 7: $P = 2\pi L \sqrt{\alpha \Omega \kappa \ln(b/\xi)}$',

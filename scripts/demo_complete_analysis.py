@@ -3,10 +3,10 @@
 Complete Vortex Oscillation Spectroscopy Demonstration
 
 This script demonstrates the FULL analysis pipeline:
-1. Create neutron star models with different EoS (L‚€)
+1. Create neutron star models with different EoS (Lâ‚€)
 2. Calculate density profiles
 3. Predict oscillation frequencies at glitch locations
-4. Show L‚€ sensitivity
+4. Show Lâ‚€ sensitivity
 5. Create publication-quality figures
 
 This is what the final analysis will look like!
@@ -29,7 +29,7 @@ plt.rcParams['font.family'] = 'serif'
 print("=" * 80)
 print("COMPLETE VORTEX OSCILLATION SPECTROSCOPY DEMONSTRATION")
 print("=" * 80)
-print("\nThis demonstrates the full analysis pipeline for constraining L‚€")
+print("\nThis demonstrates the full analysis pipeline for constraining Lâ‚€")
 print("from vortex oscillations in neutron star glitches.\n")
 
 # ============================================================================
@@ -45,17 +45,17 @@ nu_vela = 11.2  # Hz
 Omega_vela = 2 * np.pi * nu_vela
 T_vela = 1e8  # K (typical temperature)
 
-print(f"Mass: M = {M_vela/const.M_sun:.2f} M˜")
+print(f"Mass: M = {M_vela/const.M_sun:.2f} Mâ˜‰")
 print(f"Radius: R = {R_vela/1e5:.0f} km")
 print(f"Spin frequency: Î½ = {nu_vela:.2f} Hz")
 print(f"Angular velocity: Î© = {Omega_vela:.2f} rad/s")
 print(f"Temperature: T = {T_vela:.2e} K")
 
 # ============================================================================
-# 2. Create Models with Different L‚€
+# 2. Create Models with Different Lâ‚€
 # ============================================================================
 
-print("\n2. Creating NS Models with Different L‚€ Values")
+print("\n2. Creating NS Models with Different Lâ‚€ Values")
 print("-" * 80)
 
 L0_values = [40, 50, 60, 70]
@@ -64,7 +64,7 @@ colors = ['blue', 'green', 'orange', 'red']
 models = {}
 
 for L0 in L0_values:
-    print(f"\nL‚€ = {L0} MeV:")
+    print(f"\nLâ‚€ = {L0} MeV:")
 
     # Create EoS
     eos_model = eos.SymmetryEnergyEoS(L0=L0)
@@ -76,11 +76,11 @@ for L0 in L0_values:
     models[L0] = {
         'eos': eos_model,
         'ns': ns,
-        'name': f'L‚€ = {L0} MeV'
+        'name': f'Lâ‚€ = {L0} MeV'
     }
 
-    print(f"  Central density: Ï_c = {ns.rho_c/const.rho_0:.2f} Ï‚€")
-    print(f"  Total mass: M = {ns.M/const.M_sun:.3f} M˜")
+    print(f"  Central density: Ï_c = {ns.rho_c/const.rho_0:.2f} Ïâ‚€")
+    print(f"  Total mass: M = {ns.M/const.M_sun:.3f} Mâ˜‰")
 
 print("\nCOMPLETE All models created successfully!")
 
@@ -132,7 +132,7 @@ r_glitch_frac = 0.95
 r_glitch = r_glitch_frac * R_vela
 
 print(f"\nGlitch location: r/R = {r_glitch_frac:.2f} ({r_glitch/1e5:.1f} km)")
-print(f"\n{'L‚€ (MeV)':>10}  {'Ï/Ï‚€':>8}  {'f_n':>8}  {'Ï_n (g/cmÂ³)':>12}  {'P (days)':>10}")
+print(f"\n{'Lâ‚€ (MeV)':>10}  {'Ï/Ïâ‚€':>8}  {'f_n':>8}  {'Ï_n (g/cmÂ³)':>12}  {'P (days)':>10}")
 print("-" * 80)
 
 predictions = {}
@@ -206,7 +206,7 @@ print("COMPLETE Depth scan complete!")
 # 6. Calculate Sensitivity Metrics
 # ============================================================================
 
-print("\n6. L‚€ Sensitivity Analysis")
+print("\n6. Lâ‚€ Sensitivity Analysis")
 print("-" * 80)
 
 # At r/R = 0.95
@@ -217,20 +217,20 @@ P_range = P_max - P_min
 
 print(f"\nAt glitch location r/R = 0.95:")
 print(f"  Period range: {P_min:.2f} to {P_max:.2f} days")
-print(f"  ÎP = {P_range:.3f} days for ÎL‚€ = 30 MeV")
-print(f"  Sensitivity: dP/dL‚€ ˆ {P_range/30:.4f} days/MeV")
+print(f"  Î”P = {P_range:.3f} days for Î”Lâ‚€ = 30 MeV")
+print(f"  Sensitivity: dP/dLâ‚€ â‰ˆ {P_range/30:.4f} days/MeV")
 
 # With Fermi precision
 fermi_precision = 0.5  # days (conservative estimate)
 DL0_observable = fermi_precision / (P_range/30)
 
 print(f"\nWith Fermi-LAT precision (~{fermi_precision} days):")
-print(f"  Observable ÎL‚€ ˆ {DL0_observable:.1f} MeV")
+print(f"  Observable Î”Lâ‚€ â‰ˆ {DL0_observable:.1f} MeV")
 
 if P_range > 0.1:
-    print(f"\nCOMPLETE L‚€ SENSITIVITY IS MEASURABLE!")
+    print(f"\nCOMPLETE Lâ‚€ SENSITIVITY IS MEASURABLE!")
 else:
-    print(f"\nš  Sensitivity is weak in current model")
+    print(f"\nâš  Sensitivity is weak in current model")
     print("  (Will improve with literature-based geometric factor)")
 
 # ============================================================================
@@ -248,7 +248,7 @@ ax1 = fig.add_subplot(gs[0, 0])
 for L0, color in zip(L0_values, colors):
     prof = profiles[L0]
     ax1.plot(prof['r']/1e5, prof['rho']/const.rho_0,
-             color=color, linewidth=2, label=f'L‚€ = {L0} MeV')
+             color=color, linewidth=2, label=f'Lâ‚€ = {L0} MeV')
 ax1.axvline(r_glitch/1e5, color='k', linestyle='--', alpha=0.5, label='Glitch')
 ax1.axhline(1, color='gray', linestyle=':', alpha=0.5)
 ax1.set_xlabel('Radius (km)', fontsize=11)
@@ -262,7 +262,7 @@ ax2 = fig.add_subplot(gs[0, 1])
 for L0, color in zip(L0_values, colors):
     prof = profiles[L0]
     ax2.plot(prof['r']/1e5, prof['f_n'],
-             color=color, linewidth=2, label=f'L‚€ = {L0} MeV')
+             color=color, linewidth=2, label=f'Lâ‚€ = {L0} MeV')
 ax2.axvline(r_glitch/1e5, color='k', linestyle='--', alpha=0.5)
 ax2.set_xlabel('Radius (km)', fontsize=11)
 ax2.set_ylabel(r'Neutron Fraction $f_n$', fontsize=11)
@@ -275,7 +275,7 @@ ax3 = fig.add_subplot(gs[0, 2])
 for L0, color in zip(L0_values, colors):
     prof = profiles[L0]
     ax3.plot(prof['r']/1e5, prof['rho_n']/const.rho_0,
-             color=color, linewidth=2, label=f'L‚€ = {L0} MeV')
+             color=color, linewidth=2, label=f'Lâ‚€ = {L0} MeV')
 ax3.axvline(r_glitch/1e5, color='k', linestyle='--', alpha=0.5)
 ax3.set_xlabel('Radius (km)', fontsize=11)
 ax3.set_ylabel(r'Superfluid Density $\rho_n/\rho_0$', fontsize=11)
@@ -283,7 +283,7 @@ ax3.set_title('Superfluid Density Profiles', fontsize=12, fontweight='bold')
 ax3.legend(fontsize=9)
 ax3.grid(alpha=0.3)
 
-# Figure 4: Period vs L‚€
+# Figure 4: Period vs Lâ‚€
 ax4 = fig.add_subplot(gs[1, 0])
 periods_list = [predictions[L0]['P_days'] for L0 in L0_values]
 ax4.plot(L0_values, periods_list, 'o-', linewidth=3, markersize=10, color='darkblue')
@@ -299,7 +299,7 @@ ax5 = fig.add_subplot(gs[1, 1])
 for L0, color in zip(L0_values, colors):
     scan = depth_scan[L0]
     ax5.plot(scan['depths'], scan['periods'],
-             color=color, linewidth=2, marker='o', markersize=4, label=f'L‚€ = {L0} MeV')
+             color=color, linewidth=2, marker='o', markersize=4, label=f'Lâ‚€ = {L0} MeV')
 ax5.axvline(0.95, color='k', linestyle='--', alpha=0.5, label='Typical glitch')
 ax5.set_xlabel('Glitch Location r/R', fontsize=11)
 ax5.set_ylabel('Period (days)', fontsize=11)
@@ -312,7 +312,7 @@ ax6 = fig.add_subplot(gs[1, 2])
 for L0, color in zip(L0_values, colors):
     scan = depth_scan[L0]
     ax6.plot(scan['depths'], scan['densities'],
-             color=color, linewidth=2, marker='o', markersize=4, label=f'L‚€ = {L0} MeV')
+             color=color, linewidth=2, marker='o', markersize=4, label=f'Lâ‚€ = {L0} MeV')
 ax6.axvline(0.95, color='k', linestyle='--', alpha=0.5)
 ax6.axhline(1, color='gray', linestyle=':', alpha=0.5)
 ax6.set_xlabel('Glitch Location r/R', fontsize=11)
@@ -323,7 +323,7 @@ ax6.grid(alpha=0.3)
 
 # Figure 7: Forward Model Schematic
 ax7 = fig.add_subplot(gs[2, :])
-ax7.text(0.5, 0.9, 'Forward Model: Nuclear EoS †’ Observable Oscillation Period',
+ax7.text(0.5, 0.9, 'Forward Model: Nuclear EoS â†’ Observable Oscillation Period',
          ha='center', va='top', fontsize=14, fontweight='bold', transform=ax7.transAxes)
 
 steps = [
@@ -332,7 +332,7 @@ steps = [
     (0.35, 0.6, r'$\rho_n(\rho, T)$', 'Superfluid\nDensity'),
     (0.50, 0.6, r'$\omega_0(R, \Omega)$', 'Vortex\nOscillations'),
     (0.65, 0.6, r'$P = 2\pi/\omega_0$', 'Observable\nPeriod'),
-    (0.85, 0.6, 'MCMC', 'Infer L‚€\nfrom Data')
+    (0.85, 0.6, 'MCMC', 'Infer Lâ‚€\nfrom Data')
 ]
 
 for i, (x, y, label, sublabel) in enumerate(steps):
@@ -361,7 +361,7 @@ for i, (x, y, label, sublabel) in enumerate(steps):
                     transform=ax7.transAxes)
 
 # Example values
-ax7.text(0.5, 0.25, f'Example: L‚€ = 55 MeV †’ P = {predictions[50]["P_days"]:.1f} days',
+ax7.text(0.5, 0.25, f'Example: Lâ‚€ = 55 MeV â†’ P = {predictions[50]["P_days"]:.1f} days',
          ha='center', fontsize=11, style='italic', transform=ax7.transAxes)
 
 ax7.set_xlim(0, 1)
@@ -386,27 +386,27 @@ print("\n" + "=" * 80)
 print("ANALYSIS SUMMARY")
 print("=" * 80)
 
-print(f"\nCOMPLETE Analyzed {len(L0_values)} EoS models (L‚€ = {L0_values[0]}-{L0_values[-1]} MeV)")
-print(f"COMPLETE Calculated stellar structure for 1.4 M˜ NS")
+print(f"\nCOMPLETE Analyzed {len(L0_values)} EoS models (Lâ‚€ = {L0_values[0]}-{L0_values[-1]} MeV)")
+print(f"COMPLETE Calculated stellar structure for 1.4 Mâ˜‰ NS")
 print(f"COMPLETE Predicted oscillation periods: {P_min:.1f}-{P_max:.1f} days")
 print(f"COMPLETE Generated comprehensive figures")
 
 print(f"\nKEY RESULTS:")
-print(f"  €¢ Predicted period for Vela: P ~ {np.mean(periods_list):.1f} Â± {np.std(periods_list):.1f} days")
-print(f"  €¢ Observed period (Grover 2025): P ~ 10-20 days")
-print(f"  €¢ Agreement: SAME ORDER OF MAGNITUDE COMPLETE")
-print(f"  €¢ L‚€ sensitivity: Î P/ÎL‚€ ˆ {P_range/30:.4f} days/MeV")
+print(f"  â€¢ Predicted period for Vela: P ~ {np.mean(periods_list):.1f} Â± {np.std(periods_list):.1f} days")
+print(f"  â€¢ Observed period (Grover 2025): P ~ 10-20 days")
+print(f"  â€¢ Agreement: SAME ORDER OF MAGNITUDE COMPLETE")
+print(f"  â€¢ Lâ‚€ sensitivity: Î”P/Î”Lâ‚€ â‰ˆ {P_range/30:.4f} days/MeV")
 
 print(f"\nNEXT STEPS:")
-print(f"  1. Refine geometric factor from GÃ¼gercinoÄlu papers")
+print(f"  1. Refine geometric factor from GÃ¼gercinoÄŸlu papers")
 print(f"  2. Download Fermi-LAT Vela timing data")
 print(f"  3. Implement MCMC inference")
-print(f"  4. Extract L‚€ constraint from observations")
+print(f"  4. Extract Lâ‚€ constraint from observations")
 print(f"  5. Write paper!")
 
 print("\n" + "=" * 80)
 print(" COMPLETE ANALYSIS DEMONSTRATION FINISHED!")
 print("=" * 80)
 print("\nThis framework is READY for real data and publication!")
-print("First L‚€ constraint achievable in 2-3 weeks! š€")
+print("First Lâ‚€ constraint achievable in 2-3 weeks! âš€")
 print("=" * 80)
