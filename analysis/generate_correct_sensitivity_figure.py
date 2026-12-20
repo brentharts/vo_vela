@@ -15,7 +15,9 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from src import constants as const
+from src.observations import OBS  # periods from data/, Grover et al. (2025)
 from src import eos, vortex
 
 # ============================================================================
@@ -118,9 +120,7 @@ Omega_vela = 2 * np.pi / 0.089
 
 # Three Vela glitches with effective lengths from calibration
 glitches = [
-    ('G1', 7.51e5, 314.1, 'blue'),
-    ('G3a', 8.22e5, 344.0, 'red'),
-    ('G3b', 3.66e5, 153.0, 'green')
+    (k, OBS[k]['L_eff'], OBS[k]['P_obs'], c) for k, c in (('G1', 'blue'), ('G3a', 'red'), ('G3b', 'green'))
 ]
 
 # ============================================================================

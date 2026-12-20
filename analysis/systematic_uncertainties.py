@@ -31,7 +31,9 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
 
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from src import constants as const
+from src.observations import OBS  # periods from data/, Grover et al. (2025)
 from src import eos, superfluid as sf, vortex
 
 # ============================================================================
@@ -153,7 +155,7 @@ def run_bayesian_inference(L0_grid, P_obs, sigma_P, L_eff, rho_glitch, T, R, M, 
     prior = np.ones_like(L0_valid) / len(L0_valid)
     likelihood = norm.pdf(periods_valid, loc=P_obs, scale=sigma_P)
     posterior = likelihood * prior
-    posterior /= np.trapz(posterior, L0_valid)
+    posterior /= np.trapezoid(posterior, L0_valid)
 
     # Find MAP
     idx_max = np.argmax(posterior)
@@ -162,7 +164,7 @@ def run_bayesian_inference(L0_grid, P_obs, sigma_P, L_eff, rho_glitch, T, R, M, 
     # Credible intervals
     cdf = np.zeros_like(posterior)
     for i in range(len(posterior)):
-        cdf[i] = np.trapz(posterior[:i+1], L0_valid[:i+1])
+        cdf[i] = np.trapezoid(posterior[:i+1], L0_valid[:i+1])
 
     idx_16 = np.searchsorted(cdf, 0.16)
     idx_84 = np.searchsorted(cdf, 0.84)
@@ -184,9 +186,9 @@ def run_bayesian_inference(L0_grid, P_obs, sigma_P, L_eff, rho_glitch, T, R, M, 
 # ============================================================================
 
 # G1 glitch (tightest constraint)
-P_obs = 314.1  # days
-sigma_P = 0.2  # days
-L_eff = 7.51e5  # cm
+P_obs = OBS['G1']['P_obs']  # days
+sigma_P = OBS['G1']['sigma_P']  # days
+L_eff = OBS['G1']['L_eff']  # cm
 
 # Nominal values
 M_nom = 1.4 * const.M_sun  # g

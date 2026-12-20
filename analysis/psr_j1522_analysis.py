@@ -182,7 +182,7 @@ def infer_L0_bayesian(P_obs, sigma_P, rho, T, R, M, Omega, L0_grid):
     likelihoods = np.array([r['likelihood'] for r in results])
 
     # Posterior (assuming flat prior)
-    posterior = likelihoods / np.trapz(likelihoods, L0_vals)
+    posterior = likelihoods / np.trapezoid(likelihoods, L0_vals)
 
     # Best-fit L₀
     idx_max = np.argmax(posterior)

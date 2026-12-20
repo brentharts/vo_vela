@@ -15,7 +15,9 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from src import constants as const
+from src.observations import OBS  # periods from data/, Grover et al. (2025)
 from src import eos
 
 # ============================================================================
@@ -29,14 +31,14 @@ M = 1.4 * const.M_sun
 rho = 0.6 * const.rho_0
 
 # Effective lengths (from calibration)
-L_eff_G1 = 7.51e5  # cm
-L_eff_G3a = 8.22e5  # cm
-L_eff_G3b = 3.66e5  # cm
+L_eff_G1 = OBS['G1']['L_eff']  # cm
+L_eff_G3a = OBS['G3a']['L_eff']  # cm
+L_eff_G3b = OBS['G3b']['L_eff']  # cm
 
 glitches = [
-    ('G1', L_eff_G1, 314.1, 'blue'),
-    ('G3a', L_eff_G3a, 344.0, 'red'),
-    ('G3b', L_eff_G3b, 153.0, 'green')
+    ('G1', L_eff_G1, OBS['G1']['P_obs'], 'blue'),
+    ('G3a', L_eff_G3a, OBS['G3a']['P_obs'], 'red'),
+    ('G3b', L_eff_G3b, OBS['G3b']['P_obs'], 'green')
 ]
 
 # ============================================================================

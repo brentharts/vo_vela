@@ -97,7 +97,7 @@ def infer_L0(P_obs, sigma_P, rho, T, R, M, Omega):
 
     L0_vals = np.array([r['L0'] for r in results])
     likes = np.array([r['likelihood'] for r in results])
-    posterior = likes / np.trapz(likes, L0_vals)
+    posterior = likes / np.trapezoid(likes, L0_vals)
 
     return L0_vals[np.argmax(posterior)]
 

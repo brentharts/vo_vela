@@ -22,7 +22,9 @@ from pathlib import Path
 # Add src to path
 sys.path.insert(0, str(Path(__file__).parent))
 
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from src import constants as const
+from src.observations import OBS  # periods from data/, Grover et al. (2025)
 from src import eos, superfluid as sf, vortex
 
 print("="*80)
@@ -41,25 +43,25 @@ print("From Grover et al. (2025) arXiv:2506.02100:")
 print()
 
 observed_glitches = {
-    'G1 (MJD 57734)': {
-        'P_obs': 314.1,
-        'sigma_P': 0.2,
+    'G1 (MJD 57734.4)': {
+        'P_obs': OBS['G1']['P_obs'],
+        'sigma_P': OBS['G1']['sigma_P'],
         'tau_damp': 203,
-        'L_eff_expected': 7.51,  # km
+        'L_eff_expected': OBS['G1']['L_eff'] / 1e5,  # km
         'B_expected': 0.25
     },
     'G3a (MJD 59417)': {
-        'P_obs': 344.0,
-        'sigma_P': 6.0,
+        'P_obs': OBS['G3a']['P_obs'],
+        'sigma_P': OBS['G3a']['sigma_P'],
         'tau_damp': 903,
-        'L_eff_expected': 8.22,  # km
+        'L_eff_expected': OBS['G3a']['L_eff'] / 1e5,  # km
         'B_expected': 0.061
     },
     'G3b (MJD 59417)': {
-        'P_obs': 153.0,
-        'sigma_P': 3.0,
+        'P_obs': OBS['G3b']['P_obs'],
+        'sigma_P': OBS['G3b']['sigma_P'],
         'tau_damp': 28.5,
-        'L_eff_expected': 3.66,  # km
+        'L_eff_expected': OBS['G3b']['L_eff'] / 1e5,  # km
         'B_expected': 0.85
     }
 }
@@ -264,8 +266,8 @@ print("Testing: P = 2π/  = 2π L_eff / sqrt(α Ω κ ln(b/ξ))")
 print()
 
 # Use G1 parameters
-L_eff_G1 = 7.51e5  # cm
-P_expected_G1 = 314.1  # days
+L_eff_G1 = OBS['G1']['L_eff']  # cm
+P_expected_G1 = OBS['G1']['P_obs']  # days
 
 # Calculate using formula
 sqrt_term = np.sqrt(alpha_cf0 * Omega_vela * const.kappa * log_factor)

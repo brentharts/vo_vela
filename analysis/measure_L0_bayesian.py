@@ -22,7 +22,9 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
 
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from src import constants as const
+from src.observations import OBS  # periods from data/, Grover et al. (2025)
 from src import eos, superfluid as sf, vortex
 
 print("="*80)
@@ -35,11 +37,7 @@ print()
 # ============================================================================
 
 # We'll use G1 as it has the best precision
-observed_data = {
-    'G1': {'P_obs': 314.1, 'sigma_P': 0.2, 'L_eff': 7.51e5},  # cm
-    'G3a': {'P_obs': 344.0, 'sigma_P': 6.0, 'L_eff': 8.22e5},
-    'G3b': {'P_obs': 153.0, 'sigma_P': 3.0, 'L_eff': 3.66e5}
-}
+observed_data = {k: dict(P_obs=v['P_obs'], sigma_P=v['sigma_P'], L_eff=v['L_eff']) for k, v in OBS.items()}  # L_eff in cm
 
 # For now, focus on G1 (cleanest measurement)
 glitch = 'G1'
@@ -190,7 +188,7 @@ likelihood = norm.pdf(periods_valid, loc=P_obs, scale=sigma_P)
 
 # Posterior: p(L₀|data) ∝ p(data|L₀) × p(L₀)
 posterior = likelihood * prior
-posterior /= np.trapz(posterior, L0_valid)  # Normalize
+posterior /= np.trapezoid(posterior, L0_valid)  # Normalize
 
 # Find maximum a posteriori (MAP)
 idx_map = np.argmax(posterior)
@@ -370,10 +368,10 @@ results = {
     'comparison': dict(literature_constraints)
 }
 
-with open('L0_bayesian_results.json', 'w') as f:
+with open('results/L0_bayesian_results.json', 'w') as f:
     json.dump(results, f, indent=2)
 
-print("Results saved: L0_bayesian_results.json")
+print("Results saved: results/L0_bayesian_results.json")
 print()
 
 # ============================================================================

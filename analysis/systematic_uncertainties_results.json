@@ -1,9 +1,9 @@
 {
   "nominal": {
     "L0_MAP": 60.5,
-    "L0_16": 59.5,
-    "L0_84": 62.5,
-    "sigma_stat": 1.5
+    "L0_16": 54.5,
+    "L0_84": 70.0,
+    "sigma_stat": 7.75
   },
   "variations": {
     "temperature": {
@@ -36,18 +36,18 @@
     }
   },
   "total": {
-    "sigma_stat": 1.5,
+    "sigma_stat": 7.75,
     "sigma_sys": 6.5,
-    "sigma_total": 6.670832032063167,
-    "frac_stat": 2.479338842975207,
+    "sigma_total": 10.114964162071955,
+    "frac_stat": 12.8099173553719,
     "frac_sys": 10.743801652892563,
-    "frac_total": 11.026168648038293
+    "frac_total": 16.71894902821811
   },
   "final_result": {
     "L0": 60.5,
-    "stat_error": 1.5,
+    "stat_error": 7.75,
     "sys_error": 6.5,
-    "total_error": 6.670832032063167,
-    "latex": "60.5 \\pm 1.5 \\text{(stat)} \\pm 6.5 \\text{(sys)} \\text{ MeV}"
+    "total_error": 10.114964162071955,
+    "latex": "60.5 \\pm 7.8 \\text{(stat)} \\pm 6.5 \\text{(sys)} \\text{ MeV}"
   }
 }

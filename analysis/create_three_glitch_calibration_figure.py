@@ -15,7 +15,9 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from src import constants as const
+from src.observations import OBS  # periods from data/, Grover et al. (2025)
 from src import eos, vortex
 
 # Model functions (from measure_L0_bayesian.py)
@@ -76,9 +78,7 @@ L0_ref = 60.5  # Best-fit L₀
 
 # Three glitches
 glitches = [
-    ('G1', 314.1, 0.2, 7.51e5, 'blue'),
-    ('G3a', 344.0, 6.0, 8.22e5, 'red'),
-    ('G3b', 153.0, 3.0, 3.66e5, 'green')
+    (k, OBS[k]['P_obs'], OBS[k]['sigma_P'], OBS[k]['L_eff'], c) for k, c in (('G1', 'blue'), ('G3a', 'red'), ('G3b', 'green'))
 ]
 
 print("=" * 80)

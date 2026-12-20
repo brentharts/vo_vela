@@ -13,7 +13,9 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from src import constants as const
+from src.observations import OBS  # periods from data/, Grover et al. (2025)
 from src import eos, vortex
 
 # Vela parameters
@@ -38,9 +40,7 @@ L0_scan = np.linspace(30, 90, 61)
 
 # For each glitch, compute period vs L₀
 glitches = [
-    ('G1', 7.51e5, 314.1, 'blue'),
-    ('G3a', 8.22e5, 344.0, 'red'),
-    ('G3b', 3.66e5, 153.0, 'green')
+    (k, OBS[k]['L_eff'], OBS[k]['P_obs'], c) for k, c in (('G1', 'blue'), ('G3a', 'red'), ('G3b', 'green'))
 ]
 
 fig, ax = plt.subplots(figsize=(10, 7))

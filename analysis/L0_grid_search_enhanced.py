@@ -16,7 +16,9 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
 
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from src import constants as const, eos, superfluid as sf, vortex
+from src.observations import OBS  # periods from data/, Grover et al. (2025)
 
 # Enhanced model functions (from measure_L0_bayesian.py)
 def effective_mass_ratio(rho, L0):
@@ -68,9 +70,7 @@ def predict_period_enhanced(L0, L_eff, rho_glitch, T, R, M, Omega):
 
 # Glitch data
 glitches = {
-    'G1': {'P_obs': 314.1, 'sigma': 0.2, 'L_eff': 7.51e5},
-    'G3a': {'P_obs': 344.0, 'sigma': 6.0, 'L_eff': 8.22e5},
-    'G3b': {'P_obs': 153.0, 'sigma': 3.0, 'L_eff': 3.66e5}
+    k: {'P_obs': v['P_obs'], 'sigma': v['sigma_P'], 'L_eff': v['L_eff']} for k, v in OBS.items()
 }
 
 M = 1.4 * const.M_sun
@@ -100,8 +100,8 @@ for name, data in glitches.items():
     prior = np.ones_like(L0_valid) / len(L0_valid)
     likelihood = norm.pdf(periods_valid, loc=data['P_obs'], scale=data['sigma'])
     posterior = likelihood * prior
-    if np.trapz(posterior, L0_valid) > 0:
-        posterior /= np.trapz(posterior, L0_valid)
+    if np.trapezoid(posterior, L0_valid) > 0:
+        posterior /= np.trapezoid(posterior, L0_valid)
     posteriors[name] = {'L0': L0_valid, 'posterior': posterior, 'periods': periods_valid}
     idx_map = np.argmax(posterior)
     L0_map = L0_valid[idx_map]
@@ -120,7 +120,7 @@ joint_post = np.ones_like(L0_joint)
 for name, data in posteriors.items():
     interp_post = np.interp(L0_joint, data['L0'], data['posterior'], left=0, right=0)
     joint_post *= interp_post
-joint_post /= np.trapz(joint_post, L0_joint) if np.trapz(joint_post, L0_joint) > 0 else 1
+joint_post /= np.trapezoid(joint_post, L0_joint) if np.trapezoid(joint_post, L0_joint) > 0 else 1
 idx_map = np.argmax(joint_post)
 L0_map = L0_joint[idx_map]
 cumulative = np.cumsum(joint_post) * (L0_joint[1] - L0_joint[0])
@@ -154,9 +154,9 @@ results = {
     }
 }
 
-with open('L0_grid_search_results.json', 'w') as f:
+with open('results/L0_grid_search_results.json', 'w') as f:
     json.dump(results, f, indent=2)
 
-print("Results saved: L0_grid_search_results.json")
+print("Results saved: results/L0_grid_search_results.json")
 print()
 print("="*80)

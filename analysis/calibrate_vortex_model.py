@@ -20,14 +20,18 @@ That reproduce P ~ 16 days for Vela-like parameters.
 
 import numpy as np
 import matplotlib.pyplot as plt
+import sys
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from src import constants as const
+from src.observations import OBS  # periods from data/, Grover et al. (2025)
 from src import eos, superfluid as sf, vortex
 
 # ============================================================================
 # OBSERVATIONAL TARGET (G1 glitch from Grover et al. 2025)
 # ============================================================================
-P_obs_days = 314.1  # Target period from Grover et al. (2025) - G1 glitch
-P_obs_uncertainty = 0.2  # Observational uncertainty
+P_obs_days = OBS['G1']['P_obs']  # Target period from Grover et al. (2025) - G1 glitch
+P_obs_uncertainty = OBS['G1']['sigma_P']  # Observational uncertainty
 
 # ============================================================================
 # VELA PARAMETERS (Standard)
