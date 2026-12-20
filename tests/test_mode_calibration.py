@@ -15,10 +15,13 @@ sys.path.insert(0, str(Path(__file__).parent.parent))
 
 # Import the calibration functions by executing the script
 import importlib.util
-spec = importlib.util.spec_from_file_location(
-    "mode_calibration",
-    Path(__file__).parent.parent / "notebooks" / "10_mode_calibration.py"
-)
+import pytest
+
+_NOTEBOOK = Path(__file__).parent.parent / "notebooks" / "10_mode_calibration.py"
+if not _NOTEBOOK.exists():
+    # notebooks/10_mode_calibration.py was never committed, upstream or here
+    pytest.skip("notebooks/10_mode_calibration.py is not in the repository", allow_module_level=True)
+spec = importlib.util.spec_from_file_location("mode_calibration", _NOTEBOOK)
 calibration = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(calibration)
 
@@ -67,7 +70,7 @@ class TestModeCalibration:
             L_eff = calibration.effective_length_for_period(P_obs)
             
             # Back-calculate period from effective length
-            # P = 2Ï€ / Ï, where ÏÂ² = (Î± Î© Îº ln(b/Î¾)) / LÂ²
+            # P = 2Ï€ / Ï‰, where Ï‰Â² = (Î± Î© Îº ln(b/Î¾)) / LÂ²
             omega_sq = (calibration.ALPHA_CF0 * calibration.Omega_Vela * 
                        calibration.kappa * calibration.LOG_B_OVER_XI) / L_eff**2
             omega = math.sqrt(omega_sq)
@@ -77,7 +80,7 @@ class TestModeCalibration:
             assert diff < tolerance_days, \
                 f"{label}: Period mismatch {P_calc:.1f} vs {P_obs:.1f} days"
             
-            print(f"OK {label}: P = {P_obs:.1f} d †’ L_eff = {L_eff/1e5:.2f} km †’ P_back = {P_calc:.1f} d")
+            print(f"OK {label}: P = {P_obs:.1f} d â†’ L_eff = {L_eff/1e5:.2f} km â†’ P_back = {P_calc:.1f} d")
 
     def test_effective_lengths_physically_reasonable(self):
         """Verify that inferred effective lengths are in crustal range."""
@@ -106,29 +109,29 @@ class TestModeCalibration:
             # Mutual friction should be between 10^-3 and 10^1
             # (literature range for neutron star crusts)
             assert 1e-3 < B_mf < 1e1, \
-                f"{label}: „ = {B_mf:.2e} outside literature range [10»Â³, 10]"
+                f"{label}: â„¬ = {B_mf:.2e} outside literature range [10â»Â³, 10]"
             
             # For our specific case, expect 10^-2 to 1
             assert 1e-2 < B_mf < 2, \
-                f"{label}: „ = {B_mf:.2e} seems high/low for Vela crust"
+                f"{label}: â„¬ = {B_mf:.2e} seems high/low for Vela crust"
             
-            print(f"OK {label}: „ = {B_mf:.3f} - physically reasonable")
+            print(f"OK {label}: â„¬ = {B_mf:.3f} - physically reasonable")
 
     def test_damping_time_consistency(self):
-        """Verify that Î³ = „ Ï gives consistent damping times."""
+        """Verify that Î³ = â„¬ Ï‰ gives consistent damping times."""
         tolerance_fraction = 0.01  # Allow 1% tolerance
         
         for label, obs in calibration.OBSERVATIONS.items():
             P_days = obs["P_days"]
             tau_obs = obs["tau_days"]
             
-            # Calculate Ï from period
+            # Calculate Ï‰ from period
             omega = 2 * math.pi / (P_days * 86400)
             
             # Calculate damping rate from observed damping time
             gamma_obs = 1.0 / (tau_obs * 86400)
             
-            # Infer „
+            # Infer â„¬
             B_inferred = gamma_obs / omega
             
             # Back-calculate damping time
@@ -139,7 +142,7 @@ class TestModeCalibration:
             assert diff_frac < tolerance_fraction, \
                 f"{label}: Damping time mismatch {tau_calc:.1f} vs {tau_obs:.1f} days"
             
-            print(f"OK {label}: Ï„ = {tau_obs:.1f} d †’ „ = {B_inferred:.3f} †’ Ï„_back = {tau_calc:.1f} d")
+            print(f"OK {label}: Ï„ = {tau_obs:.1f} d â†’ â„¬ = {B_inferred:.3f} â†’ Ï„_back = {tau_calc:.1f} d")
 
     def test_all_modes_same_family(self):
         """Verify that all oscillations can be explained by the same mode family."""
@@ -225,10 +228,10 @@ def run_all_tests():
             print(f"  OK PASSED\n")
             passed += 1
         except AssertionError as e:
-            print(f"  — FAILED: {e}\n")
+            print(f"  âœ— FAILED: {e}\n")
             failed += 1
         except Exception as e:
-            print(f"  — ERROR: {e}")
+            print(f"  âœ— ERROR: {e}")
             traceback.print_exc()
             print()
             failed += 1
@@ -240,13 +243,13 @@ def run_all_tests():
     if failed == 0:
         print("\n All tests passed! The mode calibration is working correctly.")
         print("\nKey Results:")
-        print("  €¢ All three Grover oscillations fit a single clamped-free mode family")
-        print("  €¢ Effective lengths: 0.30-0.69 R (crustal range)")
-        print("  €¢ Mutual friction: „ = 0.06-0.85 (physically reasonable)")
-        print("  €¢ This validates the Ï † Ï‚™(Ï) † L‚€ inversion chain!")
+        print("  â€¢ All three Grover oscillations fit a single clamped-free mode family")
+        print("  â€¢ Effective lengths: 0.30-0.69 R (crustal range)")
+        print("  â€¢ Mutual friction: â„¬ = 0.06-0.85 (physically reasonable)")
+        print("  â€¢ This validates the Ï‰ âˆ Ïâ‚™(Ï) âˆ Lâ‚€ inversion chain!")
         return 0
     else:
-        print(f"\nš ï¸  {failed} test(s) failed. Please review.")
+        print(f"\nâš ï¸  {failed} test(s) failed. Please review.")
         return 1
 
 
