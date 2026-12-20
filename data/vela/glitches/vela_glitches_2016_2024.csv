@@ -1,0 +1,8 @@
+# The four Vela glitches of September 2016 - January 2025
+# Source: Grover et al. (2025), arXiv:2506.02100, Table 2. Waiting time = days since the previous glitch in this list.
+# The 2016 glitch is also given as 1.431(2)e-6 by Xu et al. (2019); its rise time is under 12.6 s (Ashton et al. 2019).
+Glitch,Date_MJD,Date_MJD_err,Date_Cal,Delta_nu_over_nu,Delta_nu_over_nu_err,Waiting_days
+G1,57734.4,0.2,2016-12-12,1.4332e-6,0.0009e-6,
+G2,58517,7,2019-02-03,2.471e-6,0.006e-6,782.6
+G3,59417.6,0.1,2021-07-22,1.235e-6,0.005e-6,900.6
+G4,60429.9,0.1,2024-04-29,2.396e-6,0.002e-6,1012.3
