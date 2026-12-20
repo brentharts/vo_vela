@@ -31,12 +31,12 @@ def load_vela_glitches():
         - Glitch: str, glitch identifier (G1, G3a, G3b)
         - Date_MJD: float, Modified Julian Date
         - Date_Cal: str, calendar date
-        - Delta_Omega_over_Omega: float, fractional spin-up
+        - Delta_nu_over_nu: float, fractional spin-up (Delta_nu_over_nu_err its error)
         - Period_days: float, oscillation period (days)
         - Period_err_days: float, uncertainty in period (days)
-        - Amplitude_Hz: float, oscillation amplitude
-        - Significance_sigma: float, detection significance
-        - Duration_days: float, oscillation visibility duration
+        - Amplitude_nudot_Hz_per_s: float, amplitude in the spin-down rate (G1 only)
+        - Significance_sigma: float, Z-score of the false-alarm probability
+        - FAP: float, false-alarm probability
 
     Source:
     -------
@@ -47,6 +47,15 @@ def load_vela_glitches():
 
     df = pd.read_csv(data_file, comment='#')
     return df
+
+
+def load_vela_glitch_list():
+    """
+    The four Vela glitches of September 2016 - January 2025 (Grover et al. 2025, Table 2),
+    with Date_MJD, Delta_nu_over_nu and Waiting_days since the previous one in the list.
+    """
+    data_file = os.path.join(get_data_dir(), 'vela', 'glitches', 'vela_glitches_2016_2024.csv')
+    return pd.read_csv(data_file, comment='#')
 
 
 def load_vela_parameters():
@@ -151,8 +160,8 @@ def get_glitch_data(glitch_id='G1'):
         'period': row['Period_days'],
         'period_err': row['Period_err_days'],
         'mjd': row['Date_MJD'],
-        'delta_omega': row['Delta_Omega_over_Omega'],
-        'amplitude': row['Amplitude_Hz'],
+        'delta_omega': row['Delta_nu_over_nu'],
+        'amplitude': row['Amplitude_nudot_Hz_per_s'],
         'significance': row['Significance_sigma']
     }
 
