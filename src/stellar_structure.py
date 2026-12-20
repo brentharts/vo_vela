@@ -114,9 +114,9 @@ def enclosed_mass(r, R, rho_c, n=0.5):
 
     # Integrate using trapezoidal rule
     if np.isscalar(r):
-        M = np.trapz(integrand, r_array)
+        M = np.trapezoid(integrand, r_array)
     else:
-        M = np.array([np.trapz(integrand[:i+1], r_array[:i+1])
+        M = np.array([np.trapezoid(integrand[:i+1], r_array[:i+1])
                      for i in range(len(r_array))])
 
     return M

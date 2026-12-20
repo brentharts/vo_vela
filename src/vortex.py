@@ -78,9 +78,10 @@ class BendingModeParameters:
         *** CALIBRATED FROM GROVER ET AL. (2025) OBSERVATIONS ***
         The fundamental clamped-free mode (n=0) uses α_cf0 = 0.08, which
         successfully reproduces all three observed oscillations:
-          G1:  P = 314.1 d → L_eff = 7.51 km (0.626 R)
-          G3a: P = 344.0 d → L_eff = 8.22 km (0.685 R)
-          G3b: P = 153.0 d → L_eff = 3.66 km (0.305 R)
+          G1:  P = 315.0(1.0) d → L_eff = 7.53 km (0.628 R)
+          G3a: P = 344.0(0.7) d → L_eff = 8.23 km (0.685 R)
+          G3b: P = 153.5(0.7) d → L_eff = 3.67 km (0.306 R)
+        (periods corrected to Grover et al. 2025; L_eff proportional to P, see src/observations.py)
 
         This calibration provides the correct geometric factor for the
         ω² = (α Ω κ ln(b/ξ)) / L² dispersion relation.
