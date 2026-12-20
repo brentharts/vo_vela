@@ -1,7 +1,7 @@
 # Vela Pulsar (PSR J0835-4510 / PSR B0833-45) Parameters
 # Compiled from multiple sources for vortex oscillation analysis
 #
-# Last updated: November 5, 2025
+# Last updated: December 20, 2026 (nu_dot exponent and the 2016-2024 glitch history corrected)
 # Source: ATNF Pulsar Catalogue v1.70 + Grover et al. (2025)
 
 # =============================================================================
@@ -35,8 +35,9 @@ nu_Hz = 11.19065954
 nu_err_Hz = 1.2e-8
 
 # Spin-down
-nu_dot_Hz_per_s = -1.5643e-13
-nu_dot_err = 2.1e-17
+# nu_dot = -P_dot/P^2 from the P and P_dot above; the earlier value -1.5643e-13 had the wrong exponent
+nu_dot_Hz_per_s = -1.5643e-11
+nu_dot_err = 2.1e-15
 P_dot = 1.24823e-13
 
 # Derived parameters
@@ -48,24 +49,31 @@ Spin_down_energy_erg_per_s = 6.88e36
 # GLITCH HISTORY (2016-2024)
 # =============================================================================
 
+# Epochs and sizes: Grover et al. (2025), Table 2; periodicities in the post-glitch residuals from the same paper.
+
 # Glitch G1 (2016-12-12)
-G1_MJD = 57736
-G1_Delta_Omega_over_Omega = 1.6e-6
-G1_Oscillation_period_days = 314.1
-G1_Oscillation_period_err_days = 0.2
+G1_MJD = 57734.4
+G1_Delta_nu_over_nu = 1.4332e-6
+G1_Oscillation_period_days = 315.0
+G1_Oscillation_period_err_days = 1.0
 
-# Glitch G2 (2019-11-05)
-G2_MJD = 58802
-G2_Delta_Omega_over_Omega = 2.3e-6
-G2_Oscillation_detected = No
+# Glitch G2 (2019-02-03; reported by the IAR as 2019 February 1)
+G2_MJD = 58517
+G2_Delta_nu_over_nu = 2.471e-6
+G2_Oscillation_detected = No (cadence too low)
 
-# Glitch G3 (2021-09-17)
-G3_MJD = 59467
-G3_Delta_Omega_over_Omega = 1.1e-6
+# Glitch G3 (2021-07-22)
+G3_MJD = 59417.6
+G3_Delta_nu_over_nu = 1.235e-6
 G3a_Oscillation_period_days = 344.0
-G3a_Oscillation_period_err_days = 1.5
-G3b_Oscillation_period_days = 153.0
-G3b_Oscillation_period_err_days = 2.0
+G3a_Oscillation_period_err_days = 0.7
+G3b_Oscillation_period_days = 153.5
+G3b_Oscillation_period_err_days = 0.7
+
+# Glitch G4 (2024-04-29)
+G4_MJD = 60429.9
+G4_Delta_nu_over_nu = 2.396e-6
+G4_Oscillation_detected = Not analysed
 
 # =============================================================================
 # NEUTRON STAR PARAMETERS (ESTIMATES)
@@ -154,7 +162,7 @@ ln_b_over_xi = 17.1
 # =============================================================================
 
 # [1] Grover et al. (2025), arXiv:2506.02100
-#     "Post-glitch oscillations in the Vela pulsar"
+#     "Post-glitch Recovery and the Neutron Star Structure: The Vela Pulsar"
 #     Source: Oscillation periods, glitch parameters
 #
 # [2] Manchester et al. (2005), AJ 129, 1993
@@ -190,6 +198,6 @@ ln_b_over_xi = 17.1
 # - Clamped-free vortex boundary conditions
 
 # Quality flags:
-# G1: Best quality (σ_P = 0.2 days), used for main L0 constraint
-# G3a, G3b: Lower significance, used for consistency checks
-# G2: No clear oscillation detected
+# G1: 315(1) d at 5.0 sigma, used for the main L0 constraint
+# G3a: 344.0(7) d at 7.2 sigma; G3b: 153.5(7) d at 4.1 sigma
+# G2: no periodicity (cadence); G4: not analysed for oscillations
