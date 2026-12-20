@@ -1,5 +1,7 @@
 # vo_vela — Pinned Superfluid Vortices, Pulsar Glitches, and Orchestrated Mass Displacement
 
+> **Security notice.** Earlier commits of this fork, by a third party and all titled "Update README.md", added two archives, `src/vo_vela-2.9.zip` and `figures/vela_vo_v2.5-beta.4.zip`, and rewrote this README to tell readers to download and double-click them. They are not part of this project: each holds a `Launcher.cmd` that runs a bundled `luajit.exe` on a large text file, which in `src/vo_vela-2.9.zip` is an obfuscated Lua program. Both are removed. Do not download archives from older commits of this repository or from copies of it elsewhere. If you ran one on Windows, treat that machine as compromised.
+
 Neutron stars contain quantized superfluid vortices pinned to their solid crystalline crusts. When millions of these vortices suddenly unpin and transfer angular momentum to the crust, the result is an observed **pulsar glitch**. This sudden, coherent shift of mass across distinct geometries acts as a large-scale physical analog to the "orchestrated" mass displacements that Penrose and Hameroff model in tubulin proteins (Orch-OR).
 
 This repository models that process: how vortices pin, how stress builds, how collective unpinning happens, and how much mass moves, and in what pattern, during a glitch.
@@ -103,8 +105,97 @@ python scripts/crust_vorticity_rd.py --run default --snap-every 2   # fine snaps
 python scripts/glitch_mass_displacement.py default regime1 --R 100 --L 1000
 ```
 
+## Corrected Vela data (December 2026)
+
+Several values in `data/` did not match their cited source. They now follow Grover et al. (2025), arXiv:2506.02100, Table 2 and its periodicity analysis, and every analysis script reads them through `src/observations.py` instead of hard-coding them.
+
+| Quantity | Was | Is | Source |
+|---|---|---|---|
+| Vela ν̇ | −1.5643×10⁻¹³ Hz/s | −1.5643×10⁻¹¹ Hz/s | −Ṗ/P² from the file's own P, Ṗ |
+| 2016 glitch | MJD 57736, Δν/ν = 1.6×10⁻⁶ | MJD 57734.4, 1.4332(9)×10⁻⁶ | Table 2 |
+| 2019 glitch | 2019-11-05, 2.3×10⁻⁶ | 2019-02-03, 2.471(6)×10⁻⁶ | Table 2 |
+| 2021 glitch | 2021-09-17, 1.1×10⁻⁶ | 2021-07-22, 1.235(5)×10⁻⁶ | Table 2 |
+| 2024 glitch | missing | 2024-04-29, 2.396(2)×10⁻⁶ | Table 2 |
+| G1 periodicity | 314.1 ± 0.2 d, 5.8σ | 315 ± 1 d, 5.0σ | Sec. 4 |
+| G3 periodicities | 344.0 ± 1.5 d, 153.0 ± 2.0 d | 344.0 ± 0.7 d (7.2σ), 153.5 ± 0.7 d (4.1σ) | Sec. 4 |
+
+![Vela glitch history](figures/vela_glitch_history.png)
+
+*The four Vela glitches of December 2016 to April 2024 and the periodicities in their post-glitch residuals. Red crosses: the values used here before.*
+
+**What it does to L₀.** The G1 error was five times too small, and the L₀ constraint scales with it: the model moves the period by 0.107 d per MeV, so ±1 d is ±9 MeV. Rerun with the published values, G1 gives **L₀ = 61.0 (+8.5/−7.0) MeV** (68%), and 60.5 ± 7.8 (stat) ± 6.5 (sys) = **60.5 ± 10.1 MeV** with systematics, against the earlier 60.5 ± 1.5 MeV. It still agrees with other determinations; it is no longer sharper than them.
+
+![L0 before and after](figures/L0_update.png)
+
+*L₀ from each periodicity and jointly, before and after the correction (`scripts/plot_L0_update.py`).*
+
+Three caveats belong with these numbers.
+- **The effective vortex length is set from the observed period** (`L_eff = 7.51 km × P/314.1 d`, the clamped-free calibration), so a fit of L₀ to the same period measures how the period moves with L₀ at fixed geometry, not L₀ independently. For the same reason the joint three-glitch interval (+4.0/−3.5 MeV) treats as independent three constraints that share a calibration, and is optimistic.
+- **The systematics budget** (`analysis/systematic_uncertainties.py`) attributes all of the systematic error to the pairing gap and exactly zero to temperature, mass and radius. That looks like those variations do not reach the forward model, and deserves a check.
+- **`data/comparison_data/L0_literature_values.csv`** has not been re-verified against its references here.
+
+Also fixed: `np.trapz`, removed in NumPy 2, is now `np.trapezoid` (requirements: `numpy>=2.0`); result files are written to `results/`; two files with corrupted UTF-8 (`tests/test_mode_calibration.py`, `scripts/demo_complete_analysis.py`) are repaired; and the test that loads `notebooks/10_mode_calibration.py`, which was never committed, skips with that reason.
+
+## The vortex line, in closed form
+
+`scripts/vortex_line_energy.py` gives the Diósi–Penrose self-energy of a vortex segment of length L displaced by b exactly: with the core a Gaussian of width ξ and the smearing length a added in quadrature (s² = ξ² + a²),
+
+  E_G = 2Gλ²L · ½[γ + ln x + E₁(x)],  x = b²/4s²,  λ = fρₙπξ²,
+
+in Penrose's convention (E_G = (G/2)∬…, the one in which a sphere far from its copy has (6/5)GM²/R). It is checked against numerical quadrature in `tests/test_line_energy.py`.
+
+![Line energy and the length ladder](figures/vortex_line_tau.png)
+
+*Left: τ = ħ/E_G against the coherently displaced length, for a hop of one 50 fm pinning site at a = 1 fm and at the Gran Sasso bound a = 0.54 Å, and for a move of one vortex spacing. Bands: core depletion f from 10⁻³ to 10⁻¹. Right: the 25 ms length of one vortex under four successive assumptions.*
+
+The 0.73 mm quoted below for 25 ms and the 270 m of the companion paper are the same physics: Penrose's factor ½ doubles it to 1.5 mm, a core depleted by 1% rather than emptied multiplies it by 10⁴ to 15 m, and a hop of one pinning site instead of one vortex spacing (the logarithm falls from 21.6 to 1.2) takes it to 270 m. A single tunnelling hop of a nanometre of vortex would take two centuries to reduce: creep hops are not individually ended by gravity.
+
+`scripts/glitch_mass_displacement.py` now takes `--f-core`, `--penrose` and `--amp` to run with those conventions and with an observed glitch amplitude. With `--R 12000 --f-core 1e-2 --penrose --amp 1e-4` (Vela's 2016 glitch, crustal reservoir 1.4% of the moment of inertia) the four default glitches give τ = 9×10⁻²⁹ to 1.4×10⁻²⁸ s: the alternatives "glitch" and "no glitch" could never coexist.
+
+## The creep floor across the pulsar population
+
+Between glitches, spin-down makes the vortex array creep outward. The rate at which (vortex length × pinning-site hops) is produced in a crust shell is H_L = π²(R⁴ − R_in⁴)|Ω̇|/(4κℓ), independent of Ω, and a superposition of that creep reduces when E₁H_Lt² = ħ. So if gravity ends creep at all, it does so at least f* = (E₁H_L/ħ)^½ times a second; if the crust decoheres the creep faster than 1/f*, never.
+
+![Creep floor on the P-Pdot diagram](figures/creep_floor.png)
+
+*f* on the P–Ṗ diagram for the two smearing lengths (`scripts/creep_floor.py`). Dashed: lines of constant characteristic age.*
+
+| | f*, a = 1 fm | f*, a = 0.54 Å | coherence needed |
+|---|---|---|---|
+| Crab | 2.3×10¹³ /s | 6.9×10⁹ /s | 4×10⁻¹⁴ s |
+| Vela | 4.7×10¹² /s | 1.4×10⁹ /s | 2×10⁻¹³ s |
+| 1 s, 10 Myr | 4.8×10¹⁰ /s | 1.4×10⁷ /s | 2×10⁻¹¹ s |
+| dead star, 5 s, 1 Gyr | 2.1×10⁹ /s | 6.4×10⁵ /s | 5×10⁻¹⁰ s |
+
+With 10¹⁹ old neutron stars in the observable universe the floor is 2×10²⁸ reductions per second at a = 1 fm, 6.5×10¹⁶ times the 3.3×10¹¹ conscious moments per second of every human brain at 40 Hz, and 6×10²⁴ (2×10¹³ times) at the Gran Sasso bound.
+
+## Glitch statistics: the model against Vela
+
+`scripts/glitch_statistics.py` runs the two-field model five times longer (t = 6000/Ω₀; 17 and 20 glitches), drops the start-up glitch, and compares regularity with Vela's four recent glitches.
+
+![Glitch statistics](figures/glitch_statistics.png)
+
+| | glitches | CV of waiting times | CV of sizes | size vs. next wait |
+|---|---|---|---|---|
+| regime I | 16 | 0.25 | 0.32 | r = +0.70 (p = 0.004) |
+| regime II | 19 | 0.38 | 0.45 | r = +0.38 (p = 0.12) |
+| Vela 2016–2024 | 4 | 0.10 | 0.29 | too few to test |
+
+Both regimes are quasi-periodic (a Poisson process has CV = 1), regime II less so, as Perkins, Wood & Igoshev find. In regime I a larger glitch is followed by a longer wait, the sign Grover et al. report for Vela's large glitches over its full history; regime II instead couples size to the wait before. Vela's recent glitches are more regular than either regime.
+
+```bash
+python scripts/vela_glitch_history.py
+python scripts/plot_L0_update.py                # after: make analysis
+python scripts/vortex_line_energy.py
+python scripts/creep_floor.py
+python scripts/crust_vorticity_rd.py --run regime1 --tmax 6000 --snap-every 500 --outdir results/long
+python scripts/crust_vorticity_rd.py --run regime2 --tmax 6000 --snap-every 500 --outdir results/long
+python scripts/glitch_statistics.py --results results/long regime1 regime2
+```
+
 ## Background literature
 
+- **Grover et al. (2025)**, *Post-glitch Recovery and the Neutron Star Structure: The Vela Pulsar*, [arXiv:2506.02100](https://arxiv.org/abs/2506.02100): glitch epochs and sizes 2016–2024 and the post-glitch periodicities used in `data/`.
 - **Perkins, Wood & Igoshev (2026)**, *Superfluid hydrodynamic model for glitches in neutron star crusts*, [arXiv:2612.02115](https://arxiv.org/abs/2612.02115). Uses coupled reaction–diffusion–advection equations for free and pinned vorticity, with Magnus-force-dependent pinning. It finds two glitch regimes, quasi-periodic large glitches and irregular small ones, both chaotic and unpredictable.
 - **Penrose (1996); Hameroff & Penrose (2014)**: Orch-OR and the gravitational self-energy collapse criterion.
 - **Original L₀ analysis** (this fork's upstream): vortex-oscillation measurement of the nuclear symmetry-energy slope, [doi:10.5281/zenodo.17537461](https://doi.org/10.5281/zenodo.17537461).
@@ -117,7 +208,7 @@ scripts/     Modelling and figure scripts (new glitch / mass-displacement script
 analysis/    Upstream L₀ measurement and calibration analyses
 data/        Observational glitch data and loaders
 results/     JSON outputs
-figures/     Generated figures (PDF)
+figures/     Generated figures (PNG, PDF)
 tests/       Tests
 ```
 
@@ -137,7 +228,9 @@ This is a Python research codebase. There is **no installer or executable** to d
 - [x] Implement the two-field (free/pinned vorticity) model of arXiv:2612.02115 on a crust slab.
 - [x] Quantify displaced mass and its spatial coherence per glitch event.
 - [x] Compute an E_G-style gravitational self-energy for the pre/post-glitch superfluid mass redistribution, and the corresponding ħ/E_G timescale, for direct comparison with tubulin-scale Orch-OR estimates.
-- [ ] Compare glitch-size and waiting-time statistics against Vela and PSR J1522-5735 data.
+- [x] Compare glitch-size and waiting-time statistics against Vela (`scripts/glitch_statistics.py`).
+- [ ] The same against PSR J1522-5735, and against Vela's full glitch history.
+- [ ] Make `L_eff` independent of the period it is used to fit.
 
 ## Credits & license
 
