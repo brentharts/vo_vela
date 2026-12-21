@@ -40,6 +40,8 @@ python scripts/plot_glitch_regimes.py default regime1 regime2
 
 Presets: `default`, `regime1`, `regime2`, `regime3`, `large` (Table 1 of arXiv:2612.02115). Use `--nr 128 --nphi 256` for the paper's resolution.
 
+`--v-crit X` overrides a preset's critical lag (the output tag gets `_vcX`). The aim was smaller glitches, nearer Vela's 10⁻⁶, but it does not work. With the default parameters, halving or quartering the critical lag (0.025, 0.0125) sends the model into continuous unpinning: the lag reaches 5–20 times the critical value and no glitches occur. Across all presets, the smallest glitches the model gives are about 0.006 of Ω (regime II and `large`).
+
 ## Mass displacement and the Orch-OR comparison
 
 `scripts/glitch_mass_displacement.py` measures, for each glitch, how much mass moves, how coherently it moves, and the Penrose self-energy E_G of that redistribution.
@@ -129,9 +131,17 @@ Several values in `data/` did not match their cited source. They now follow Grov
 
 *L₀ from each periodicity and jointly, before and after the correction (`scripts/plot_L0_update.py`).*
 
-Three caveats belong with these numbers.
-- **The effective vortex length is set from the observed period** (`L_eff = 7.51 km × P/314.1 d`, the clamped-free calibration), so a fit of L₀ to the same period measures how the period moves with L₀ at fixed geometry, not L₀ independently. For the same reason the joint three-glitch interval (+4.0/−3.5 MeV) treats as independent three constraints that share a calibration, and is optimistic.
-- **The systematics budget** (`analysis/systematic_uncertainties.py`) attributes all of the systematic error to the pairing gap and exactly zero to temperature, mass and radius. That looks like those variations do not reach the forward model, and deserves a check.
+**The ±10 MeV is not a measurement of L₀ yet.** `analysis/leff_degeneracy.py` shows why. The model predicts the frequency from ω₀² = α(R/L_eff)²Ωκ ln(b/ξ)/R² = αΩκ ln(b/ξ)/L_eff², so the period is proportional to L_eff/√α, and L₀ enters only through the slowly varying logarithm. Each is calibrated: α_cf0 = 0.08 by `analysis/calibrate_vortex_model.py` at a fiducial L₀ = 55 MeV, and L_eff = 7.51 km × P/314.1 d. The trade between them:
+
+![L0 against L_eff](figures/L0_vs_Leff.png)
+
+*The best-fitting L₀ for G1 as the effective vortex length is changed from its calibrated 7.53 km. Outside −1.2% to +0.7% no L₀ between 0 and 150 MeV reproduces 315 d.*
+
+- **1% of L_eff is 24 MeV of L₀.** To claim ±10 MeV, L_eff must be known independently to 0.4%. The model's own rough estimate, L_eff ≈ 0.6 R = 7.2 km, is 4.4% shorter, and at that length no L₀ in 0–150 MeV fits the period.
+- **The T, M and R systematic terms are zero by construction, not by measurement.** R cancels from ω₀ at fixed L_eff. M is passed in but never used. T enters only through the superfluid fraction, which sets ρₙ, and ρₙ does not enter the frequency. The systematics script now says so. Its ±6.5 MeV is the pairing-model term alone, and it does not vary L_eff.
+- **The joint fit of G1, G3a and G3b is not three independent constraints.** Each L_eff is set from its own period by the same rule.
+
+Until L_eff (or the product L_eff/√α) comes from something other than the period, the G1 period shows that the model is consistent with L₀ ≈ 60 MeV at its calibrated geometry. It does not constrain L₀.
 - **`data/comparison_data/L0_literature_values.csv`** has not been re-verified against its references here.
 
 Also fixed: `np.trapz`, removed in NumPy 2, is now `np.trapezoid` (requirements: `numpy>=2.0`); result files are written to `results/`; two files with corrupted UTF-8 (`tests/test_mode_calibration.py`, `scripts/demo_complete_analysis.py`) are repaired; and the test that loads `notebooks/10_mode_calibration.py`, which was never committed, skips with that reason.
@@ -186,6 +196,7 @@ Both regimes are quasi-periodic (a Poisson process has CV = 1), regime II less s
 ```bash
 python scripts/vela_glitch_history.py
 python scripts/plot_L0_update.py                # after: make analysis
+python analysis/leff_degeneracy.py               # L0 against the calibrated vortex length
 python scripts/vortex_line_energy.py
 python scripts/creep_floor.py
 python scripts/crust_vorticity_rd.py --run regime1 --tmax 6000 --snap-every 500 --outdir results/long
@@ -230,7 +241,7 @@ This is a Python research codebase. There is **no installer or executable** to d
 - [x] Compute an E_G-style gravitational self-energy for the pre/post-glitch superfluid mass redistribution, and the corresponding ħ/E_G timescale, for direct comparison with tubulin-scale Orch-OR estimates.
 - [x] Compare glitch-size and waiting-time statistics against Vela (`scripts/glitch_statistics.py`).
 - [ ] The same against PSR J1522-5735, and against Vela's full glitch history.
-- [ ] Make `L_eff` independent of the period it is used to fit.
+- [ ] Make `L_eff` (or L_eff/√α) independent of the period it is used to fit: 1% of it is 24 MeV of L₀ (`analysis/leff_degeneracy.py`).
 
 ## Credits & license
 
