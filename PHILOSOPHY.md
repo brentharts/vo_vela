@@ -34,9 +34,32 @@ That argument can be tested here, at least in its weakest form. If the vortex ar
 
 This is one model and one test. A real crust has inhomogeneous pinning, magnetic stresses and a history of starquakes, and any of these could store position. Vela's own glitches might be compared through their post-glitch recoveries. But the result moves the burden: the case for orchestration in dead stars now needs a mechanism for memory that this model lacks.
 
+## Could the memory live in the crust's scars?
+
+If the superfluid is too fast and forgetful to remember, the solid crust might not be. Each glitch strains it, and quakes leave dislocations and cracks that change where vortices pin next. That memory would be classical, but it would sit in the star, in its coldest and most rigid part. (Memory cannot live in ejected matter that stays entangled with the star. By the no-signalling theorem, nothing done to a distant partner changes any probability for the star's next glitch. Information has to come back through a physical channel, and then it is ordinary memory with a travel time.)
+
+`scripts/crust_vorticity_rd.py --scar-amp A --scar-tau T` adds this to the model. A scar field S grows where vortices unpin, dS/dt = 0.2·f·(1 − S) − S/T, and changes the local critical lag to v_crit·(1 − A·S). A > 0 means unpinning weakens the pinning, and A < 0 means it hardens it. `scripts/scar_memory.py` compares four runs of 3000/Ω₀, each with 5 to 11 glitches after the start-up glitch.
+
+![Scarred pinning](figures/scar_memory.png)
+
+| run | glitches | CV of waits | CV of sizes | memory (median r) | glitch follows scars (median r) |
+|---|---|---|---|---|---|
+| no scars | 8 | 0.24 | 0.41 | −0.02 | – |
+| weakened 30%, heals in 300 | 9 | 0.17 | 0.30 | −0.02 | +0.12 |
+| weakened 30%, heals in 1000 | 11 | 0.21 | 0.31 | −0.03 | +0.05 |
+| hardened 30%, heals in 1000 | 5 | 0.34 | 0.42 | −0.05 | +0.15 |
+| Vela 2016–2024 | 4 | 0.10 | 0.29 | (not measurable) | |
+
+Chance, from glitches of different runs: median r = 0.00, 90% between −0.09 and +0.15.
+
+**Scars change the rhythm but do not create memory.** The scar fields are strongly structured: their spatial spread is as large as their mean. Glitches start slightly preferentially where scars are, with r up to +0.15. Yet successive redistribution patterns stay at chance in every run. The avalanche is shaped by where the lag field crosses threshold and by advection of the freed vorticity, and that erases the imprint. What scars do change is the statistics. Weakened pinning gives more, smaller and more regular glitches, which moves the model toward Vela's regularity (panel c). Hardened pinning moves it away. With only four Vela glitches this comparison is suggestive, not a fit. Stronger scars (60%) push the model into continuous unpinning after a few thousand Ω₀⁻¹, like lowering `--v-crit`.
+
+So the starquake hypothesis survives in one form and fails in another. As a memory of *how* the star glitches, setting its rhythm, it works and may even be needed to match Vela. As a memory of *what* the last glitch did, a content that the next one repeats or builds on, this model finds none. Orchestration in Orch OR's sense needs the second. Two places it could still hide: pinning that is heterogeneous from the start (a quenched landscape, so the same weak spots fail every time), and the magnetic field, which threads crust and core and is not in this model.
+
 ## Where the argument is weakest
 
 - **The identification [P].** No physical result here bears on it.
+- **Memory.** Neither the original model nor scarred pinning gives successive glitches any memory of each other's pattern. The case for orchestration needs quenched pinning heterogeneity or the magnetic field.
 - **Coherence of creep.** The creep floor needs a decoherence time for a pinned vortex segment that nobody has computed. It is the most valuable calculation missing from the whole argument.
 - **The amplitude bridge.** Simulated glitches are 10⁻² of Ω, and Vela's are 10⁻⁶. The model could not be pushed below about 0.006: lowering the critical lag (`--v-crit`) sends it into continuous unpinning. The glitch time rests on the pattern holding across 2.5 decades of size.
 - **The L₀ result** that started this repository is a calibration statement, not a measurement: 1% of the effective vortex length is worth 24 MeV of L₀ (`analysis/leff_degeneracy.py`). The same honesty applies to the philosophical numbers. Each is conditional, and the conditions are listed.
@@ -50,6 +73,10 @@ python scripts/crust_vorticity_rd.py --run default --snap-every 2 --outdir ../vo
 python scripts/crust_vorticity_rd.py --run regime2 --snap-every 2 --outdir ../vo_runs/results
 python scripts/glitch_mass_displacement.py default --R 12000 --f-core 1e-2 --penrose --amp 1e-4   # step 5
 python scripts/glitch_memory.py --results ../vo_runs/results default_nr64 regime2_nr64
+for A in 0.3 -0.3; do python scripts/crust_vorticity_rd.py --run default --tmax 3000 --snap-every 2 --scar-amp $A --scar-tau 1000 --outdir ../vo_runs/scar; done
+python scripts/crust_vorticity_rd.py --run default --tmax 3000 --snap-every 2 --scar-amp 0.3 --scar-tau 300 --outdir ../vo_runs/scar
+python scripts/crust_vorticity_rd.py --run default --tmax 3000 --snap-every 2 --outdir ../vo_runs/scar
+python scripts/scar_memory.py --results ../vo_runs/scar default_nr64 default_nr64_scar+0.3_tau300 default_nr64_scar+0.3_tau1000 default_nr64_scar-0.3_tau1000
 ```
 
 The full six-run comparison also uses a second seed (`--seed 7`), grids of 32×64 and 128×256 (`--nr 32 --nphi 64`, `--nr 128 --nphi 256`) and `--run regime3`.

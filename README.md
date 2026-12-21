@@ -2,7 +2,7 @@
 
 > **Security notice.** Earlier commits of this fork, by a third party and all titled "Update README.md", added two archives, `src/vo_vela-2.9.zip` and `figures/vela_vo_v2.5-beta.4.zip`, and rewrote this README to tell readers to download and double-click them. They are not part of this project: each holds a `Launcher.cmd` that runs a bundled `luajit.exe` on a large text file, which in `src/vo_vela-2.9.zip` is an obfuscated Lua program. Both are removed. Do not download archives from older commits of this repository or from copies of it elsewhere. If you ran one on Windows, treat that machine as compromised.
 
-> **Why this repository exists beyond L₀:** see [PHILOSOPHY.md](PHILOSOPHY.md). It covers objective reduction in neutron stars, why a glitch can never be in superposition, the conditional creep floor, and a test of whether the crust remembers its last glitch (it does not).
+> **Why this repository exists beyond L₀:** see [PHILOSOPHY.md](PHILOSOPHY.md). It covers objective reduction in neutron stars, why a glitch can never be in superposition, the conditional creep floor, a test of whether the crust remembers its last glitch (it does not), and scarred pinning as a starquake memory.
 
 Neutron stars contain quantized superfluid vortices pinned to their solid crystalline crusts. When millions of these vortices suddenly unpin and transfer angular momentum to the crust, the result is an observed **pulsar glitch**. This sudden, coherent shift of mass across distinct geometries acts as a large-scale physical analog to the "orchestrated" mass displacements that Penrose and Hameroff model in tubulin proteins (Orch-OR).
 
@@ -244,6 +244,8 @@ This is a Python research codebase. There is **no installer or executable** to d
 - [x] Compare glitch-size and waiting-time statistics against Vela (`scripts/glitch_statistics.py`).
 - [ ] The same against PSR J1522-5735, and against Vela's full glitch history.
 - [x] Test whether successive glitches remember each other's pattern (`scripts/glitch_memory.py`: no, r ≈ chance).
+- [x] Scarred pinning (`--scar-amp`, `scripts/scar_memory.py`): scars regularise the glitches toward Vela but still give no pattern memory.
+- [ ] Quenched pinning heterogeneity and the magnetic field as places for glitch memory.
 - [ ] A decoherence time for a pinned vortex segment, which the creep floor needs.
 - [ ] Make `L_eff` (or L_eff/√α) independent of the period it is used to fit: 1% of it is 24 MeV of L₀ (`analysis/leff_degeneracy.py`).
 
