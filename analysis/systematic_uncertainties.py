@@ -365,6 +365,14 @@ print("=" * 80)
 print()
 
 # Combine in quadrature (assuming uncorrelated)
+# Note (Dec 2026): at fixed L_eff the forward model cannot respond to T, M or R. omega_0^2 =
+# alpha (R/L_eff)^2 Omega kappa ln(b/xi) / R^2, so R cancels; M is never used; T enters only through f_s, which
+# sets rho_n, which the frequency does not use. Their zeros above are structural, not measured. The systematic that
+# dominates is the calibrated L_eff (and alpha): 1% of L_eff is ~24 MeV of L0. See analysis/leff_degeneracy.py.
+print("NOTE: the T, M and R terms are zero by construction (they do not enter the period at fixed L_eff).")
+print("      The calibrated effective length is not varied here; 1% of L_eff moves L0 by ~24 MeV")
+print("      (analysis/leff_degeneracy.py). sigma_sys below is the pairing-model term only.")
+print()
 sigma_sys = np.sqrt(delta_L0_T**2 + delta_L0_M**2 + delta_L0_R**2 + delta_L0_pairing**2)
 
 print("Individual contributions:")
