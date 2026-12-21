@@ -359,12 +359,17 @@ def main():
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--snap-every", type=float, default=50.0,
                     help="field snapshot cadence; use ~2 for glitch_mass_displacement.py")
+    ap.add_argument("--v-crit", type=float, default=None,
+                    help="override the preset's critical lag (sets glitch size; tag gets _vc<value>)")
     ap.add_argument("--outdir", default="results")
     ap.add_argument("--figdir", default="figures")
     a = ap.parse_args()
-    p = Params(**RUNS[a.run], nr=a.nr, nphi=a.nphi, dt=a.dt, tmax=a.tmax, seed=a.seed,
+    preset = dict(RUNS[a.run])
+    if a.v_crit is not None:
+        preset["v_crit"] = a.v_crit
+    p = Params(**preset, nr=a.nr, nphi=a.nphi, dt=a.dt, tmax=a.tmax, seed=a.seed,
                snap_every=a.snap_every)
-    tag = f"{a.run}_nr{a.nr}"
+    tag = f"{a.run}_nr{a.nr}" + (f"_vc{a.v_crit:g}" if a.v_crit is not None else "")
     ts, gl, model = run(p, Path(a.outdir), tag)
     print(f"\n{len(gl)} glitches detected")
     for gg in gl:
