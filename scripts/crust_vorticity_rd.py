@@ -69,6 +69,13 @@ class Params:
     seed: int = 0
     out_every: float = 0.5      # diagnostic cadence [1/Omega_0]
     snap_every: float = 50.0    # field snapshot cadence
+    # Scarred pinning (an extension, not in Perkins et al.): a field S in [0, 1] that grows where vortices unpin,
+    # dS/dt = scar_rate * f * (1 - S) - S / scar_tau, and changes the local critical lag to
+    # v_crit * (1 - scar_amp * S). scar_amp > 0: unpinning damages the pinning (the next avalanche starts more easily
+    # where the last one went); scar_amp < 0: it hardens it. scar_amp = 0 is the original model.
+    scar_amp: float = 0.0
+    scar_tau: float = float("inf")
+    scar_rate: float = 0.2
 
 
 # --------------------------------------------------------------------------
@@ -146,6 +153,7 @@ class GlitchModel:
         self.t = 0.0
         self.w_pin = 2.0 + p.noise * rng.standard_normal((p.nr, p.nphi))
         self.w_free = np.zeros((p.nr, p.nphi))
+        self.S = np.zeros((p.nr, p.nphi))          # pinning scars (0 unless scar_amp != 0)
 
     # --- kinematics -------------------------------------------------------
     def Omega_c(self, t):
@@ -188,7 +196,7 @@ class GlitchModel:
         Oc = self.Omega_c(t)
         psihat = self.stream(w - 2.0 * Oc)
         psi, v_r, v_phi = self.velocity(psihat)              # relative to crust
-        x = np.hypot(v_r, v_phi) / p.v_crit
+        x = np.hypot(v_r, v_phi) / (p.v_crit * (1.0 - p.scar_amp * self.S))
         xa = x ** p.f_exp
         f = xa / (1.0 + xa)
         Gamma = p.k * (f * w - w_free)
@@ -230,7 +238,9 @@ class GlitchModel:
 
     def step(self):
         dt, t = self.p.dt, self.t
-        a1, b1, _ = self.explicit_rhs(self.w_pin, self.w_free, t)
+        a1, b1, d1 = self.explicit_rhs(self.w_pin, self.w_free, t)
+        if self.p.scar_amp != 0.0:
+            self.S = self.S + dt * (self.p.scar_rate * d1["f"] * (1.0 - self.S) - self.S / self.p.scar_tau)
         p1 = self.w_pin + dt * a1
         f1 = self.w_free + dt * b1
         a2, b2, _ = self.explicit_rhs(p1, f1, t + dt)
@@ -293,7 +303,8 @@ def run(p: Params, outdir: Path, tag: str, verbose=True):
         if n % every == 0:
             rows.append(model.diagnostics())
         if n % snap == 0:
-            snaps.append((model.t, model.w_pin.astype(np.float32), model.w_free.astype(np.float32)))
+            snaps.append((model.t, model.w_pin.astype(np.float32), model.w_free.astype(np.float32),
+                          model.S.astype(np.float32)))
         if verbose and n % (50 * every) == 0 and n:
             d = rows[-1]
             el = time.time() - t0
@@ -313,6 +324,7 @@ def run(p: Params, outdir: Path, tag: str, verbose=True):
         snap_t=np.array([s[0] for s in snaps]),
         snap_w_pin=np.array([s[1] for s in snaps]),
         snap_w_free=np.array([s[2] for s in snaps]),
+        snap_S=np.array([s[3] for s in snaps]),
         r=model.g.r, phi=model.g.phi)
     with open(outdir / f"glitch_rd_{tag}.json", "w") as fh:
         json.dump(dict(params=asdict(p), n_glitches=len(gl), glitches=gl), fh, indent=2)
@@ -361,6 +373,9 @@ def main():
                     help="field snapshot cadence; use ~2 for glitch_mass_displacement.py")
     ap.add_argument("--v-crit", type=float, default=None,
                     help="override the preset's critical lag (sets glitch size; tag gets _vc<value>)")
+    ap.add_argument("--scar-amp", type=float, default=0.0, help="scarred pinning: fractional change of v_crit where S = 1")
+    ap.add_argument("--scar-tau", type=float, default=float("inf"), help="scar healing time [1/Omega_0]")
+    ap.add_argument("--scar-rate", type=float, default=0.2, help="scar growth rate per unit unpinned fraction")
     ap.add_argument("--outdir", default="results")
     ap.add_argument("--figdir", default="figures")
     a = ap.parse_args()
@@ -368,8 +383,9 @@ def main():
     if a.v_crit is not None:
         preset["v_crit"] = a.v_crit
     p = Params(**preset, nr=a.nr, nphi=a.nphi, dt=a.dt, tmax=a.tmax, seed=a.seed,
-               snap_every=a.snap_every)
-    tag = f"{a.run}_nr{a.nr}" + (f"_vc{a.v_crit:g}" if a.v_crit is not None else "")
+               snap_every=a.snap_every, scar_amp=a.scar_amp, scar_tau=a.scar_tau, scar_rate=a.scar_rate)
+    tag = f"{a.run}_nr{a.nr}" + (f"_vc{a.v_crit:g}" if a.v_crit is not None else "") \
+        + (f"_scar{a.scar_amp:+g}_tau{a.scar_tau:g}" if a.scar_amp != 0.0 else "")
     ts, gl, model = run(p, Path(a.outdir), tag)
     print(f"\n{len(gl)} glitches detected")
     for gg in gl:
