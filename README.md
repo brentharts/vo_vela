@@ -46,6 +46,12 @@ Presets: `default`, `regime1`, `regime2`, `regime3`, `large` (Table 1 of arXiv:2
 
 `--v-crit X` overrides a preset's critical lag (the output tag gets `_vcX`). The aim was smaller glitches, nearer Vela's 10⁻⁶, but it does not work. With the default parameters, halving or quartering the critical lag (0.025, 0.0125) sends the model into continuous unpinning: the lag reaches 5–20 times the critical value and no glitches occur. Across all presets, the smallest glitches the model gives are about 0.006 of Ω (regime II and `large`).
 
+### Anatomy of one glitch
+
+![One simulated glitch, start to finish](figures/glitch_anatomy.png)
+
+*Glitch 2 of the default run (`scripts/plot_glitch_anatomy.py`). Top: unpinned vorticity on the disk at five times. Middle: the superfluid–crust lag, with those times marked. Bottom: how many free vortices sit at each radius. Vortices come loose near the rim first. The free vorticity then reaches inward and gets to the centre about 30/Ω₀ after onset, and the steepest fall of the lag comes while it does. At most 4.6 % of the vortices are free at any one moment, although 18 % unpin over the whole event.*
+
 ## Mass displacement and the Orch-OR comparison
 
 `scripts/glitch_mass_displacement.py` measures, for each glitch, how much mass moves, how coherently it moves, and the Penrose self-energy E_G of that redistribution.
@@ -183,6 +189,12 @@ Between glitches, spin-down makes the vortex array creep outward. The rate at wh
 
 With 10¹⁹ old neutron stars in the observable universe the floor is 2×10²⁸ reductions per second at a = 1 fm, 6.5×10¹⁶ times the 3.3×10¹¹ conscious moments per second of every human brain at 40 Hz, and 6×10²⁴ (2×10¹³ times) at the Gran Sasso bound.
 
+**Whether the floor is a count or zero** depends on one number nobody has computed, the decoherence time of a pinned vortex. At fixed crust geometry f* depends on the star only through |Ω̇|, so the maps above collapse to one line for each smearing length:
+
+![Coherence time the creep floor needs](figures/creep_coherence.png)
+
+*The coherence time t\* = 1/f\* that the floor needs (`scripts/plot_creep_coherence.py`). Bands: core depletion f from 10⁻³ to 10⁻¹. Older, slower stars ask for longer coherence: 1.6 µs in a dead star at the Gran Sasso bound, against 0.7 ns in Vela. `--t-dec` marks a candidate decoherence time.*
+
 ## Glitch statistics: the model against Vela
 
 `scripts/glitch_statistics.py` runs the two-field model five times longer (t = 6000/Ω₀; 17 and 20 glitches), drops the start-up glitch, and compares regularity with Vela's four recent glitches.
@@ -203,6 +215,10 @@ python scripts/plot_L0_update.py                # after: make analysis
 python analysis/leff_degeneracy.py               # L0 against the calibrated vortex length
 python scripts/vortex_line_energy.py
 python scripts/creep_floor.py
+python scripts/plot_creep_coherence.py
+python scripts/plot_reduction_ladder.py
+python scripts/crust_vorticity_rd.py --run default --snap-every 2 --outdir ../vo_runs/results
+python scripts/plot_glitch_anatomy.py --results ../vo_runs/results --glitch 2
 python scripts/crust_vorticity_rd.py --run regime1 --tmax 6000 --snap-every 500 --outdir results/long
 python scripts/crust_vorticity_rd.py --run regime2 --tmax 6000 --snap-every 500 --outdir results/long
 python scripts/glitch_statistics.py --results results/long regime1 regime2

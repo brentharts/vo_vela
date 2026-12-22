@@ -17,6 +17,10 @@ The question: **if Penrose's objective reduction is real and, as Orch OR propose
 5. **[C] A glitch can never be in superposition.** Scaled to Vela's 2016 glitch, the simulated redistribution gives τ = 10⁻²⁸ to 4×10⁻²⁷ s (`scripts/glitch_mass_displacement.py`). The result is stable under grid, seed, crust geometry and cell merging; this is tested in the philosophy repository's `models/glitch_bridge.py`.
 6. **[C] Creep sets a conditional floor** (`scripts/creep_floor.py`). *If* the superpositions of creep stay coherent for t* = 1/f*, gravity ends them at least f* times a second. In a dead star that is 6×10⁵ times a second at 0.54 Å (2×10⁹ at 1 fm), and with 10¹⁹ old neutron stars it is 2×10¹³ times the 3.3×10¹¹ conscious moments a second of all human brains. If creep decoheres sooner, the floor is zero.
 
+![The ladder of reduction times](figures/reduction_ladder.png)
+
+*The times in steps 4 to 6 on one axis (`scripts/plot_reduction_ladder.py`). Filled: a = 1 fm. Open: a = 0.54 Å. Black: the smearing length changes the time by less than a factor of two. Orch OR's 25 ms is that theory's premise, not a result of this repository, and the creep row holds only if creep stays coherent that long.*
+
 ## Orchestration: does the crust remember?
 
 The count in step 6 is of reductions, not thoughts. Orch OR's whole content is in *orchestration*: reductions gathered into a sequence in which what comes next depends on what came before. The philosophy repository argued that a neutron star is the one object in the census that could qualify. It has a memory, the configuration of its vortex array; a coupling through its crust; and a boundary that the rest of the universe can read.
@@ -69,6 +73,7 @@ So the starquake hypothesis survives in one form and fails in another. As a memo
 ```bash
 python scripts/vortex_line_energy.py        # step 4
 python scripts/creep_floor.py               # step 6
+python scripts/plot_reduction_ladder.py     # steps 4 to 6 on one axis
 python scripts/crust_vorticity_rd.py --run default --snap-every 2 --outdir ../vo_runs/results
 python scripts/crust_vorticity_rd.py --run regime2 --snap-every 2 --outdir ../vo_runs/results
 python scripts/glitch_mass_displacement.py default --R 12000 --f-core 1e-2 --penrose --amp 1e-4   # step 5
