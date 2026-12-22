@@ -1,10 +1,12 @@
 # vo_vela — Pinned Superfluid Vortices, Pulsar Glitches, and Orchestrated Mass Displacement
 
-> **Security notice.** Earlier commits of this fork, by a third party and all titled "Update README.md", added two archives, `src/vo_vela-2.9.zip` and `figures/vela_vo_v2.5-beta.4.zip`, and rewrote this README to tell readers to download and double-click them. They are not part of this project: each holds a `Launcher.cmd` that runs a bundled `luajit.exe` on a large text file, which in `src/vo_vela-2.9.zip` is an obfuscated Lua program. Both are removed. Do not download archives from older commits of this repository or from copies of it elsewhere. If you ran one on Windows, treat that machine as compromised.
-
 > **Why this repository exists beyond L₀:** see [PHILOSOPHY.md](PHILOSOPHY.md). It covers objective reduction in neutron stars, why a glitch can never be in superposition, the conditional creep floor, a test of whether the crust remembers its last glitch (it does not), and scarred pinning as a starquake memory.
 
 Neutron stars contain quantized superfluid vortices pinned to their solid crystalline crusts. When millions of these vortices suddenly unpin and transfer angular momentum to the crust, the result is an observed **pulsar glitch**. This sudden, coherent shift of mass across distinct geometries acts as a large-scale physical analog to the "orchestrated" mass displacements that Penrose and Hameroff model in tubulin proteins (Orch-OR).
+
+## papers
+
+- https://www.researchsquare.com/article/rs-12216505/v1 "Proto-Experience in Dead Stars? Diósi–Penrose Bounds on Superfluid Vortices and Pulsar Glitches"
 
 This repository models that process: how vortices pin, how stress builds, how collective unpinning happens, and how much mass moves, and in what pattern, during a glitch.
 
@@ -252,3 +254,5 @@ This is a Python research codebase. There is **no installer or executable** to d
 ## Credits & license
 
 Original L₀ analysis code by [mangobanaani](https://github.com/mangobanaani/vo_vela). See `LICENSE`.
+
+**Security notice.** Earlier commits of this fork, by a third party and all titled "Update README.md", added two archives, `src/vo_vela-2.9.zip` and `figures/vela_vo_v2.5-beta.4.zip`, and rewrote this README to tell readers to download and double-click them. They are not part of this project: each holds a `Launcher.cmd` that runs a bundled `luajit.exe` on a large text file, which in `src/vo_vela-2.9.zip` is an obfuscated Lua program. Both are removed. Do not download archives from older commits of this repository or from copies of it elsewhere. If you ran one on Windows, treat that machine as compromised.  This is an example of why we need better Linux education in schools, and supports my other thesis: https://osf.io/preprints/socarxiv/xyp2v_v1  and  https://ai.vixra.org/abs/2612.0036  and  https://ai.vixra.org/abs/2611.0051
