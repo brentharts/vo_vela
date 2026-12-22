@@ -195,6 +195,28 @@ With 10¹⁹ old neutron stars in the observable universe the floor is 2×10²�
 
 *The coherence time t\* = 1/f\* that the floor needs (`scripts/plot_creep_coherence.py`). Bands: core depletion f from 10⁻³ to 10⁻¹. Older, slower stars ask for longer coherence: 1.6 µs in a dead star at the Gran Sasso bound, against 0.7 ns in Vela. `--t-dec` marks a candidate decoherence time.*
 
+### What is being counted
+
+A referee can ask what "reductions per second" counts, because the answer depends on which theory is meant.
+
+- **Penrose's criterion** says one superposition ends in one reduction after about ħ/E_G. A count follows directly, and f* is that count.
+- **Diósi's dynamics** gives an equation for the average over many stars. It can be split into random events in a single star in infinitely many ways that no observation tells apart (Wiseman and Diósi, [quant-ph/0012016](https://arxiv.org/abs/quant-ph/0012016)). The number of events then depends on the split. In the family drawn here it runs from half an event per ħ/E_G, where no site is ever chosen, to no upper limit. In Diósi's own continuous form there are no separate events.
+
+![Three ways to split the same collapse dynamics into events](figures/counting_reductions.png)
+
+*A vortex superposed at two pinning sites, Λ = E_G/ħ (`scripts/counting_reductions.py`). (a) Single stars under three splits of the same equation. (b) Averaged over 20 000 stars, all three lose coherence as exp(−Λt). (c) The number of events per ħ/E_G against the split: b = 0 kicks, b = 1 choices of a site. Circles: simulation. Line: (1 + b²)/2.*
+
+What survives in every reading is the time scale. If the creep superposition grows as assumed above, Penrose's criterion ends it after 1/f*, choices of a site (b = 1) after 1.25/f* on average, and its coherence is down to 1/e after 1.41/f*.
+
+| dead star, 5 s, 1 Gyr | a = 0.54 Å | a = 1 fm |
+|---|---|---|
+| Penrose: one reduction per 1/f* | 6.4×10⁵ /s | 2.1×10⁹ /s |
+| Diósi, split into choices of a site | 5.1×10⁵ /s | not allowed (excluded in this dynamics) |
+| Diósi, any other split | no unique number | not allowed |
+| Diósi, no events: coherence down to 1/e | after 2.2 µs | not allowed |
+
+So the floor is a count under Penrose's criterion, or under Diósi's dynamics *if* one event per superposition is added as an assumption. Without that, it is a time: gravity ends creep superpositions within about 1/f*. The comparison with human brains uses 40 conscious moments a second as its input, so it needs the first reading. The condition on coherence is the same in all of them.
+
 ## Glitch statistics: the model against Vela
 
 `scripts/glitch_statistics.py` runs the two-field model five times longer (t = 6000/Ω₀; 17 and 20 glitches), drops the start-up glitch, and compares regularity with Vela's four recent glitches.
@@ -216,6 +238,7 @@ python analysis/leff_degeneracy.py               # L0 against the calibrated vor
 python scripts/vortex_line_energy.py
 python scripts/creep_floor.py
 python scripts/plot_creep_coherence.py
+python scripts/counting_reductions.py             # what a count of reductions means
 python scripts/plot_reduction_ladder.py
 python scripts/crust_vorticity_rd.py --run default --snap-every 2 --outdir ../vo_runs/results
 python scripts/plot_glitch_anatomy.py --results ../vo_runs/results --glitch 2

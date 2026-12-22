@@ -64,6 +64,7 @@ So the starquake hypothesis survives in one form and fails in another. As a memo
 
 - **The identification [P].** No physical result here bears on it.
 - **Memory.** Neither the original model nor scarred pinning gives successive glitches any memory of each other's pattern. The case for orchestration needs quenched pinning heterogeneity or the magnetic field.
+- **What is counted.** "Reductions per second" is a number only if each superposition ends in one reduction, as in Penrose's criterion. Diósi's dynamics fixes how fast coherence is lost, but not how many events that takes: the same equation can be split into half an event per ħ/E_G, or into any larger number, with no observable difference (`scripts/counting_reductions.py`; README, "What is being counted"). Claim 1 needs countable events, so it leans on Penrose's criterion or on an added assumption. The time scale 1/f* does not depend on this.
 - **Coherence of creep.** The creep floor needs a decoherence time for a pinned vortex segment that nobody has computed. It is the most valuable calculation missing from the whole argument.
 - **The amplitude bridge.** Simulated glitches are 10⁻² of Ω, and Vela's are 10⁻⁶. The model could not be pushed below about 0.006: lowering the critical lag (`--v-crit`) sends it into continuous unpinning. The glitch time rests on the pattern holding across 2.5 decades of size.
 - **The L₀ result** that started this repository is a calibration statement, not a measurement: 1% of the effective vortex length is worth 24 MeV of L₀ (`analysis/leff_degeneracy.py`). The same honesty applies to the philosophical numbers. Each is conditional, and the conditions are listed.
@@ -74,6 +75,7 @@ So the starquake hypothesis survives in one form and fails in another. As a memo
 python scripts/vortex_line_energy.py        # step 4
 python scripts/creep_floor.py               # step 6
 python scripts/plot_reduction_ladder.py     # steps 4 to 6 on one axis
+python scripts/counting_reductions.py       # what the count in step 6 means
 python scripts/crust_vorticity_rd.py --run default --snap-every 2 --outdir ../vo_runs/results
 python scripts/crust_vorticity_rd.py --run regime2 --snap-every 2 --outdir ../vo_runs/results
 python scripts/glitch_mass_displacement.py default --R 12000 --f-core 1e-2 --penrose --amp 1e-4   # step 5
